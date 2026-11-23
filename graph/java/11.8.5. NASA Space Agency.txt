@@ -1,0 +1,68 @@
+package q14086;
+
+import java.util.*;
+
+public class CTJ14086 {
+
+    static int[] parent;
+    static int[] size;
+
+    static int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
+
+    static void union(int a, int b) {
+        int rootA = find(a);
+        int rootB = find(b);
+
+        if (rootA != rootB) {
+            if (size[rootA] < size[rootB]) {
+                int temp = rootA;
+                rootA = rootB;
+                rootB = temp;
+            }
+
+            parent[rootB] = rootA;
+            size[rootA] += size[rootB];
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int N = sc.nextInt();
+        int P = sc.nextInt();
+
+        parent = new int[N];
+        size = new int[N];
+
+        for (int i = 0; i < N; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+
+        for (int i = 0; i < P; i++) {
+            int a = sc.nextInt();
+            int b = sc.nextInt();
+
+            union(a, b);
+        }
+
+        long result = 0;
+        long remaining = N;
+
+        for (int i = 0; i < N; i++) {
+            if (find(i) == i) {
+                remaining -= size[i];
+                result += (long) size[i] * remaining;
+            }
+        }
+
+        System.out.println(result);
+
+        sc.close();
+    }
+}

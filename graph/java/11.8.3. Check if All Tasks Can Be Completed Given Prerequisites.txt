@@ -1,0 +1,69 @@
+
+package q30858;
+
+import java.util.*;
+
+public class CTJ30858 {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            adj.add(new ArrayList<>());
+        }
+
+        int[] indegree = new int[n];
+
+        // Read prerequisites
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            // Task v depends on task u
+            adj.get(u).add(v);
+            indegree[v]++;
+        }
+
+        // Initialize queue with tasks having indegree 0
+        Queue<Integer> q = new LinkedList<>();
+
+        for (int i = 0; i < n; i++) {
+            if (indegree[i] == 0) {
+                q.add(i);
+            }
+        }
+
+        int count = 0;
+
+        // Kahn's Algorithm
+        while (!q.isEmpty()) {
+
+            int u = q.poll();
+            count++;
+
+            for (int v : adj.get(u)) {
+
+                indegree[v]--;
+
+                if (indegree[v] == 0) {
+                    q.add(v);
+                }
+            }
+        }
+
+        // Check whether all tasks are completed
+        if (count == n) {
+            System.out.print(1);
+        } else {
+            System.out.print(0);
+        }
+
+        sc.close();
+    }
+}

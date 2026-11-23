@@ -1,0 +1,68 @@
+
+package q14790;
+
+import java.util.*;
+
+public class CTJ14790 {
+
+    static int rows, cols;
+    static int[][] image;
+    static int oldColor, newColor;
+
+    static void dfs(int r, int c) {
+
+        // Check boundaries and original color
+        if (r < 0 || c < 0 || r >= rows || c >= cols ||
+            image[r][c] != oldColor) {
+            return;
+        }
+
+        // Fill with new color
+        image[r][c] = newColor;
+
+        // Visit four directions
+        dfs(r + 1, c);
+        dfs(r - 1, c);
+        dfs(r, c + 1);
+        dfs(r, c - 1);
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        rows = sc.nextInt();
+        cols = sc.nextInt();
+
+        image = new int[rows][cols];
+
+        // Read image grid
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                image[i][j] = sc.nextInt();
+            }
+        }
+
+        // Read starting position and new color
+        int sr = sc.nextInt();
+        int scol = sc.nextInt();
+        newColor = sc.nextInt();
+
+        oldColor = image[sr][scol];
+
+        // Perform flood fill
+        if (oldColor != newColor) {
+            dfs(sr, scol);
+        }
+
+        // Print modified image
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                System.out.print(image[i][j] + " ");
+            }
+            System.out.println();
+        }
+
+        sc.close();
+    }
+}

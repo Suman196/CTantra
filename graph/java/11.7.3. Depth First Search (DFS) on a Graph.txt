@@ -1,0 +1,47 @@
+package q64641;
+
+import java.util.*;
+
+public class CTJ64641 {
+
+    static int[][] adj;
+    static boolean[] visited;
+    static StringBuilder sb = new StringBuilder();
+
+    static void dfs(int u, int V) {
+        visited[u] = true;
+        sb.append(u).append(" ");
+
+        for (int i = 0; i < V; i++) {
+            if (adj[u][i] == 1 && !visited[i]) {
+                dfs(i, V);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int V = sc.nextInt();
+        int E = sc.nextInt();
+
+        adj = new int[V][V];
+        visited = new boolean[V];
+
+        for (int i = 0; i < E; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            adj[u][v] = 1;
+            adj[v][u] = 1;
+        }
+
+        int start = sc.nextInt();
+
+        dfs(start, V);
+
+        System.out.print(sb.toString());
+
+        sc.close();
+    }
+}

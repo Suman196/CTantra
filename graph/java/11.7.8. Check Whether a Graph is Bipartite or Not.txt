@@ -1,0 +1,95 @@
+
+package q30972;
+
+import java.util.*;
+
+public class CTJ30972 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        int[][] adj = new int[n][n];
+
+        // Read adjacency matrix
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                adj[i][j] = sc.nextInt();
+            }
+        }
+
+        int source = sc.nextInt();
+
+        int[] color = new int[n];
+        Arrays.fill(color, -1);
+
+        Queue<Integer> q = new LinkedList<>();
+
+        boolean isBipartite = true;
+
+        // Start BFS from source
+        color[source] = 0;
+        q.add(source);
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+
+            for (int v = 0; v < n; v++) {
+
+                if (adj[u][v] == 1) {
+
+                    if (color[v] == -1) {
+                        color[v] = 1 - color[u];
+                        q.add(v);
+                    }
+
+                    else if (color[v] == color[u]) {
+                        isBipartite = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!isBipartite) {
+                break;
+            }
+        }
+
+        // Check disconnected components too
+        for (int i = 0; i < n && isBipartite; i++) {
+
+            if (color[i] == -1) {
+                color[i] = 0;
+                q.add(i);
+
+                while (!q.isEmpty()) {
+                    int u = q.poll();
+
+                    for (int v = 0; v < n; v++) {
+
+                        if (adj[u][v] == 1) {
+
+                            if (color[v] == -1) {
+                                color[v] = 1 - color[u];
+                                q.add(v);
+                            }
+
+                            else if (color[v] == color[u]) {
+                                isBipartite = false;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!isBipartite) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        System.out.print(isBipartite ? "Yes" : "No");
+
+        sc.close();
+    }
+}

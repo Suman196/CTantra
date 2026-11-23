@@ -1,0 +1,52 @@
+package q73830;
+
+import java.util.*;
+
+public class CTJ73830 {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int V = sc.nextInt();
+        int E = sc.nextInt();
+
+        int[][] adj = new int[V][V];
+        boolean[] visited = new boolean[V];
+
+        for (int i = 0; i < E; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            adj[u][v] = 1;
+            adj[v][u] = 1;
+        }
+
+        int start = sc.nextInt();
+
+        Queue<Integer> q = new LinkedList<>();
+
+        q.add(start);
+        visited[start] = true;
+
+        while (!q.isEmpty()) {
+            int levelSize = q.size();
+
+            for (int i = 0; i < levelSize; i++) {
+                int u = q.poll();
+
+                System.out.print(u + " ");
+
+                for (int j = 0; j < V; j++) {
+                    if (adj[u][j] == 1 && !visited[j]) {
+                        visited[j] = true;
+                        q.add(j);
+                    }
+                }
+            }
+
+            System.out.println();
+        }
+
+        sc.close();
+    }
+}

@@ -1,0 +1,91 @@
+
+package q30845;
+
+import java.util.*;
+
+public class CTJ30845 {
+
+    static int[] parent;
+    static int[] rank;
+
+    // Find parent with path compression
+    static int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
+
+    // Union by rank
+    static void union(int x, int y) {
+        int rootX = find(x);
+        int rootY = find(y);
+
+        if (rootX == rootY) {
+            return;
+        }
+
+        if (rank[rootX] < rank[rootY]) {
+            parent[rootX] = rootY;
+        }
+        else if (rank[rootX] > rank[rootY]) {
+            parent[rootY] = rootX;
+        }
+        else {
+            parent[rootY] = rootX;
+            rank[rootX]++;
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        parent = new int[n];
+        rank = new int[n];
+
+        // Initialize DSU
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            rank[i] = 0;
+        }
+
+        int edges = 0;
+
+        // Read connections until -1
+        while (true) {
+            int u = sc.nextInt();
+
+            if (u == -1) {
+                break;
+            }
+
+            int v = sc.nextInt();
+
+            edges++;
+
+            union(u, v);
+        }
+
+        // Count connected components
+        int components = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (find(i) == i) {
+                components++;
+            }
+        }
+
+        // Minimum operations
+        if (edges < n - 1) {
+            System.out.print(-1);
+        }
+        else {
+            System.out.print(components - 1);
+        }
+
+        sc.close();
+    }
+}
