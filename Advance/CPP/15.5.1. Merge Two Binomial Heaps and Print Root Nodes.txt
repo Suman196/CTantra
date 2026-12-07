@@ -1,0 +1,155 @@
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int key, degree;
+    Node *parent, *child, *sibling;
+
+    Node(int val) {
+        key = val;
+        degree = 0;
+        parent = child = sibling = NULL;
+    }
+};
+
+class BinomialHeap {
+public:
+    Node* head;
+
+    BinomialHeap() {
+        head = NULL;
+    }
+
+    // Merge root lists according to degree
+    Node* mergeTrees(Node* h1, Node* h2) {
+        if (!h1) return h2;
+        if (!h2) return h1;
+
+        Node* result = NULL;
+        Node* tail = NULL;
+
+        while (h1 && h2) {
+            Node* temp;
+
+            if (h1->degree <= h2->degree) {
+                temp = h1;
+                h1 = h1->sibling;
+            } else {
+                temp = h2;
+                h2 = h2->sibling;
+            }
+
+            if (!result) {
+                result = tail = temp;
+            } else {
+                tail->sibling = temp;
+                tail = temp;
+            }
+        }
+
+        if (h1) tail->sibling = h1;
+        if (h2) tail->sibling = h2;
+
+        return result;
+    }
+
+    // Make y a child of z
+    void link(Node* y, Node* z) {
+        y->parent = z;
+        y->sibling = z->child;
+        z->child = y;
+        z->degree++;
+    }
+
+    // Combine two binomial heaps
+    Node* unionHeap(Node* h1, Node* h2) {
+        Node* newHead = mergeTrees(h1, h2);
+
+        if (!newHead) return NULL;
+
+        Node* prev = NULL;
+        Node* curr = newHead;
+        Node* next = curr->sibling;
+
+        while (next) {
+
+            if (curr->degree != next->degree ||
+                (next->sibling &&
+                 next->sibling->degree == curr->degree)) {
+
+                prev = curr;
+                curr = next;
+            }
+
+            else if (curr->key <= next->key) {
+                curr->sibling = next->sibling;
+                link(next, curr);
+            }
+
+            else {
+                if (prev == NULL)
+                    newHead = next;
+                else
+                    prev->sibling = next;
+
+                link(curr, next);
+                curr = next;
+            }
+
+            next = curr->sibling;
+        }
+
+        return newHead;
+    }
+
+    // Insert an element
+    void insert(int value) {
+        Node* temp = new Node(value);
+        head = unionHeap(head, temp);
+    }
+
+    // Merge another heap
+    void merge(BinomialHeap& other) {
+        head = unionHeap(head, other.head);
+        other.head = NULL;
+    }
+
+    // Print roots in increasing degree
+    void display() {
+        Node* temp = head;
+
+        while (temp) {
+            cout << temp->key << " ";
+            temp = temp->sibling;
+        }
+
+        cout << endl;
+    }
+};
+
+int main() {
+    BinomialHeap h1, h2;
+
+    int n, m, x;
+
+    cin >> n;
+
+    for (int i = 0; i < n; i++) {
+        cin >> x;
+        h1.insert(x);
+    }
+
+    cin >> m;
+
+    for (int i = 0; i < m; i++) {
+        cin >> x;
+        h2.insert(x);
+    }
+
+    h1.merge(h2);
+
+    h1.display();
+
+    return 0;
+}

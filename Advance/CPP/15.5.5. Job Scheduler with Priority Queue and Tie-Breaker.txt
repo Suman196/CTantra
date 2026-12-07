@@ -1,0 +1,92 @@
+
+#include <iostream>
+#include <queue>
+#include <vector>
+#include <string>
+using namespace std;
+
+struct Job {
+    int priority;
+    string name;
+    int order;
+};
+
+struct Compare {
+    bool operator()(Job a, Job b) {
+        if (a.priority != b.priority) {
+            return a.priority < b.priority;
+        }
+        return a.order > b.order;
+    }
+};
+
+struct Operation {
+    string type;
+    int priority;
+    string name;
+};
+
+int main() {
+    int n;
+    cin >> n;
+
+    vector<Operation> operations;
+
+    // Step 1: Take all inputs first
+    for (int i = 0; i < n; i++) {
+        string op;
+        cin >> op;
+
+        if (op == "ADD") {
+            int p;
+            string name;
+            cin >> p >> name;
+
+            operations.push_back({op, p, name});
+        }
+        else {
+            operations.push_back({op, 0, ""});
+        }
+    }
+
+    // Step 2: Process operations
+    priority_queue<Job, vector<Job>, Compare> pq;
+    int order = 0;
+
+    for (auto op : operations) {
+
+        if (op.type == "ADD") {
+            pq.push({op.priority, op.name, order++});
+        }
+
+        else if (op.type == "EXECUTE") {
+            if (pq.empty()) {
+                cout << "No jobs to execute\n";
+            }
+            else {
+                cout << "Executed: " << pq.top().name << "\n";
+                pq.pop();
+            }
+        }
+
+        else if (op.type == "DISPLAY") {
+            if (pq.empty()) {
+                cout << "No pending jobs\n";
+            }
+            else {
+                auto temp = pq;
+
+                cout << "Pending Jobs:";
+
+                while (!temp.empty()) {
+                    cout << " " << temp.top().name;
+                    temp.pop();
+                }
+
+                cout << "\n";
+            }
+        }
+    }
+
+    return 0;
+}

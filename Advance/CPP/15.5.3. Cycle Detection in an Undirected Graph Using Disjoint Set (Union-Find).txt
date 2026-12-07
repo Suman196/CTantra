@@ -1,0 +1,94 @@
+
+#include <iostream>
+#include <vector>
+using namespace std;
+
+class DisjointSet {
+    vector<int> parent, rank;
+
+public:
+    DisjointSet(int n) {
+        parent.resize(n);
+        rank.resize(n, 0);
+
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+        }
+    }
+
+    // Find operation with path compression
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+
+        return parent[x];
+    }
+
+    // Union operation
+    bool unite(int u, int v) {
+        int rootU = find(u);
+        int rootV = find(v);
+
+        // Both vertices belong to the same set
+        if (rootU == rootV) {
+            return false;
+        }
+
+        // Union by rank
+        if (rank[rootU] < rank[rootV]) {
+            parent[rootU] = rootV;
+        }
+        else if (rank[rootU] > rank[rootV]) {
+            parent[rootV] = rootU;
+        }
+        else {
+            parent[rootV] = rootU;
+            rank[rootU]++;
+        }
+
+        return true;
+    }
+};
+
+int main() {
+    int n;
+    cin >> n;
+
+    vector<vector<int>> adj(n, vector<int>(n));
+
+    // Read adjacency matrix
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            cin >> adj[i][j];
+        }
+    }
+
+    DisjointSet ds(n);
+
+    bool cycle = false;
+
+    // Check every undirected edge only once
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+
+            if (adj[i][j] == 1) {
+
+                if (!ds.unite(i, j)) {
+                    cycle = true;
+                    break;
+                }
+            }
+        }
+
+        if (cycle)
+            break;
+    }
+
+    if (cycle)
+        cout << "Cycle detected"<<endl;
+    else
+        cout << "No cycle detected"<<endl;
+
+    return 0;
+}
