@@ -1,0 +1,47 @@
+
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+
+    priority_queue<int> maxHeap;
+
+    priority_queue<int, vector<int>, greater<int>> minHeap;
+
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+
+        // Insert into the appropriate heap
+        if (maxHeap.empty() || x <= maxHeap.top()) {
+            maxHeap.push(x);
+        } else {
+            minHeap.push(x);
+        }
+
+        // Balance the heaps
+        if (maxHeap.size() > minHeap.size() + 1) {
+            minHeap.push(maxHeap.top());
+            maxHeap.pop();
+        }
+        else if (minHeap.size() > maxHeap.size()) {
+            maxHeap.push(minHeap.top());
+            minHeap.pop();
+        }
+
+        // Print median
+        if (maxHeap.size() > minHeap.size()) {
+            cout << maxHeap.top() << '\n';
+        }
+        else {
+            long long sum = (long long)maxHeap.top() + minHeap.top();
+            cout << sum / 2 << '\n';
+        }
+    }
+
+    return 0;
+}
