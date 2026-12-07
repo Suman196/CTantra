@@ -1,0 +1,108 @@
+
+package q31033;
+
+import java.util.*;
+
+public class CTJ31033 {
+
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int val) {
+            data = val;
+            left = null;
+            right = null;
+        }
+    }
+
+    // Insert nodes into BST
+    static Node insert(Node root, int val) {
+
+        if (root == null) {
+            return new Node(val);
+        }
+
+        if (val < root.data) {
+            root.left = insert(root.left, val);
+        } else {
+            root.right = insert(root.right, val);
+        }
+
+        return root;
+    }
+
+    // Store sorted elements using inorder
+    static void inorder(Node root, ArrayList<Integer> arr) {
+
+        if (root == null) {
+            return;
+        }
+
+        inorder(root.left, arr);
+
+        arr.add(root.data);
+
+        inorder(root.right, arr);
+    }
+
+    // Replace values using preorder traversal
+    static void convertToMinHeap(Node root, ArrayList<Integer> arr, int[] index) {
+
+        if (root == null) {
+            return;
+        }
+
+        root.data = arr.get(index[0]++);
+
+        convertToMinHeap(root.left, arr, index);
+
+        convertToMinHeap(root.right, arr, index);
+    }
+
+    // Print preorder traversal
+    static void preorder(Node root) {
+
+        if (root == null) {
+            return;
+        }
+
+        System.out.print(root.data + " ");
+
+        preorder(root.left);
+
+        preorder(root.right);
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        Node root = null;
+
+        // Build BST
+        for (int i = 0; i < n; i++) {
+
+            int x = sc.nextInt();
+
+            root = insert(root, x);
+        }
+
+        ArrayList<Integer> arr = new ArrayList<>();
+
+        // Step 1: Store sorted elements
+        inorder(root, arr);
+
+        int[] index = {0};
+
+        // Step 2: Convert BST into Min Heap
+        convertToMinHeap(root, arr, index);
+
+        // Step 3: Print preorder traversal
+        preorder(root);
+
+        sc.close();
+    }
+}

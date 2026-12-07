@@ -1,0 +1,241 @@
+
+package q73893;
+
+import java.util.Scanner;
+
+public class CTJ73893 {
+
+    static class Node {
+        int key, degree;
+        Node parent, child, sibling;
+
+        Node(int val) {
+            key = val;
+            degree = 0;
+            parent = null;
+            child = null;
+            sibling = null;
+        }
+    }
+
+    static class BinomialHeap {
+
+        Node head;
+
+        BinomialHeap() {
+            head = null;
+        }
+
+        // Merge root lists in increasing degree order
+        Node mergeTrees(Node h1, Node h2) {
+
+            if (h1 == null) return h2;
+            if (h2 == null) return h1;
+
+            Node result = null;
+            Node tail = null;
+
+            while (h1 != null && h2 != null) {
+
+                Node temp;
+
+                if (h1.degree <= h2.degree) {
+                    temp = h1;
+                    h1 = h1.sibling;
+                } else {
+                    temp = h2;
+                    h2 = h2.sibling;
+                }
+
+                if (result == null) {
+                    result = tail = temp;
+                } else {
+                    tail.sibling = temp;
+                    tail = temp;
+                }
+            }
+
+            if (h1 != null)
+                tail.sibling = h1;
+
+            if (h2 != null)
+                tail.sibling = h2;
+
+            return result;
+        }
+
+        // Make y a child of z
+        void link(Node y, Node z) {
+
+            y.parent = z;
+            y.sibling = z.child;
+            z.child = y;
+
+            z.degree++;
+        }
+
+        // Union two binomial heaps
+        Node unionHeap(Node h1, Node h2) {
+
+            Node newHead = mergeTrees(h1, h2);
+
+            if (newHead == null)
+                return null;
+
+            Node prev = null;
+            Node curr = newHead;
+            Node next = curr.sibling;
+
+            while (next != null) {
+
+                if (curr.degree != next.degree ||
+                    (next.sibling != null &&
+                     next.sibling.degree == curr.degree)) {
+
+                    prev = curr;
+                    curr = next;
+                }
+
+                else if (curr.key <= next.key) {
+
+                    curr.sibling = next.sibling;
+                    link(next, curr);
+                }
+
+                else {
+
+                    if (prev == null)
+                        newHead = next;
+                    else
+                        prev.sibling = next;
+
+                    link(curr, next);
+                    curr = next;
+                }
+
+                next = curr.sibling;
+            }
+
+            return newHead;
+        }
+
+        // Insert an element
+        void insert(int value) {
+
+            Node temp = new Node(value);
+
+            head = unionHeap(head, temp);
+        }
+
+        // Reverse the children of extracted root
+        Node reverseList(Node node) {
+
+            Node prev = null;
+            Node curr = node;
+
+            while (curr != null) {
+
+                Node next = curr.sibling;
+
+                curr.sibling = prev;
+                curr.parent = null;
+
+                prev = curr;
+                curr = next;
+            }
+
+            return prev;
+        }
+
+        // Extract minimum element
+        int extractMin() {
+
+            if (head == null)
+                return -1;
+
+            Node minNode = head;
+            Node minPrev = null;
+
+            Node prev = null;
+            Node curr = head;
+
+            // Find minimum root
+            while (curr != null) {
+
+                if (curr.key < minNode.key) {
+                    minNode = curr;
+                    minPrev = prev;
+                }
+
+                prev = curr;
+                curr = curr.sibling;
+            }
+
+            // Remove minimum root
+            if (minPrev != null)
+                minPrev.sibling = minNode.sibling;
+            else
+                head = minNode.sibling;
+
+            // Reverse its child list
+            Node childHeap = reverseList(minNode.child);
+
+            // Merge children back into heap
+            head = unionHeap(head, childHeap);
+
+            int minimum = minNode.key;
+
+            // Java automatically handles garbage collection
+
+            return minimum;
+        }
+
+        // Display root keys in increasing degree order
+        void display() {
+
+            if (head == null) {
+                System.out.println("Empty");
+                return;
+            }
+
+            Node temp = head;
+
+            while (temp != null) {
+
+                System.out.print(temp.key + " ");
+
+                temp = temp.sibling;
+            }
+
+            System.out.println();
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        BinomialHeap heap = new BinomialHeap();
+
+        int n, x;
+
+        n = sc.nextInt();
+
+        for (int i = 0; i < n; i++) {
+
+            x = sc.nextInt();
+
+            heap.insert(x);
+        }
+
+        // Extract minimum
+        int minimum = heap.extractMin();
+
+        System.out.println(minimum);
+
+        // Display remaining heap roots
+        heap.display();
+
+        sc.close();
+    }
+}

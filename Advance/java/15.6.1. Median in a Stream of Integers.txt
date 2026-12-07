@@ -1,0 +1,58 @@
+
+package q30992;
+
+import java.util.*;
+
+public class CTJ30992 {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        // Max Heap
+        PriorityQueue<Integer> maxHeap =
+            new PriorityQueue<>(Collections.reverseOrder());
+
+        // Min Heap
+        PriorityQueue<Integer> minHeap =
+            new PriorityQueue<>();
+
+        for (int i = 0; i < n; i++) {
+
+            int x = sc.nextInt();
+
+            // Insert into appropriate heap
+            if (maxHeap.isEmpty() || x <= maxHeap.peek()) {
+                maxHeap.add(x);
+            } else {
+                minHeap.add(x);
+            }
+
+            // Balance the heaps
+            if (maxHeap.size() > minHeap.size() + 1) {
+
+                minHeap.add(maxHeap.poll());
+
+            } else if (minHeap.size() > maxHeap.size()) {
+
+                maxHeap.add(minHeap.poll());
+            }
+
+            // Print median
+            if (maxHeap.size() > minHeap.size()) {
+
+                System.out.println(maxHeap.peek());
+
+            } else {
+
+                long sum = (long) maxHeap.peek() + minHeap.peek();
+
+                System.out.println(sum / 2);
+            }
+        }
+
+        sc.close();
+    }
+}

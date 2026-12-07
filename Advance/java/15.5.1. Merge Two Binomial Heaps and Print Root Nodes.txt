@@ -1,0 +1,185 @@
+
+package q73890;
+
+import java.util.Scanner;
+
+public class CTJ73890 {
+
+    static class Node {
+        int key, degree;
+        Node parent, child, sibling;
+
+        Node(int val) {
+            key = val;
+            degree = 0;
+            parent = null;
+            child = null;
+            sibling = null;
+        }
+    }
+
+    static class BinomialHeap {
+
+        Node head;
+
+        BinomialHeap() {
+            head = null;
+        }
+
+        // Merge root lists according to degree
+        Node mergeTrees(Node h1, Node h2) {
+
+            if (h1 == null) return h2;
+            if (h2 == null) return h1;
+
+            Node result = null;
+            Node tail = null;
+
+            while (h1 != null && h2 != null) {
+
+                Node temp;
+
+                if (h1.degree <= h2.degree) {
+                    temp = h1;
+                    h1 = h1.sibling;
+                } else {
+                    temp = h2;
+                    h2 = h2.sibling;
+                }
+
+                if (result == null) {
+                    result = tail = temp;
+                } else {
+                    tail.sibling = temp;
+                    tail = temp;
+                }
+            }
+
+            if (h1 != null)
+                tail.sibling = h1;
+
+            if (h2 != null)
+                tail.sibling = h2;
+
+            return result;
+        }
+
+        // Make y a child of z
+        void link(Node y, Node z) {
+
+            y.parent = z;
+            y.sibling = z.child;
+            z.child = y;
+
+            z.degree++;
+        }
+
+        // Combine two binomial heaps
+        Node unionHeap(Node h1, Node h2) {
+
+            Node newHead = mergeTrees(h1, h2);
+
+            if (newHead == null)
+                return null;
+
+            Node prev = null;
+            Node curr = newHead;
+            Node next = curr.sibling;
+
+            while (next != null) {
+
+                if (curr.degree != next.degree ||
+                    (next.sibling != null &&
+                     next.sibling.degree == curr.degree)) {
+
+                    prev = curr;
+                    curr = next;
+                }
+
+                else if (curr.key <= next.key) {
+
+                    curr.sibling = next.sibling;
+                    link(next, curr);
+                }
+
+                else {
+
+                    if (prev == null)
+                        newHead = next;
+                    else
+                        prev.sibling = next;
+
+                    link(curr, next);
+                    curr = next;
+                }
+
+                next = curr.sibling;
+            }
+
+            return newHead;
+        }
+
+        // Insert an element
+        void insert(int value) {
+
+            Node temp = new Node(value);
+
+            head = unionHeap(head, temp);
+        }
+
+        // Merge another heap
+        void merge(BinomialHeap other) {
+
+            head = unionHeap(head, other.head);
+
+            other.head = null;
+        }
+
+        // Print roots in increasing degree
+        void display() {
+
+            Node temp = head;
+
+            while (temp != null) {
+
+                System.out.print(temp.key + " ");
+
+                temp = temp.sibling;
+            }
+
+            System.out.println();
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        BinomialHeap h1 = new BinomialHeap();
+        BinomialHeap h2 = new BinomialHeap();
+
+        int n, m, x;
+
+        n = sc.nextInt();
+
+        for (int i = 0; i < n; i++) {
+
+            x = sc.nextInt();
+            h1.insert(x);
+        }
+
+        m = sc.nextInt();
+
+        for (int i = 0; i < m; i++) {
+
+            x = sc.nextInt();
+            h2.insert(x);
+        }
+
+        h1.merge(h2);
+
+        h1.display();
+
+        sc.close();
+    }
+}

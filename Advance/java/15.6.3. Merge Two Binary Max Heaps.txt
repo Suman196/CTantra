@@ -1,0 +1,75 @@
+
+package q31254;
+
+import java.util.*;
+
+public class CTJ31254 {
+
+    // Heapify down
+    static void heapify(int[] arr, int n, int i) {
+
+        int largest = i;
+
+        int left = 2 * i + 1;
+        int right = 2 * i + 2;
+
+        if (left < n && arr[left] > arr[largest]) {
+            largest = left;
+        }
+
+        if (right < n && arr[right] > arr[largest]) {
+            largest = right;
+        }
+
+        if (largest != i) {
+
+            // Swap elements
+            int temp = arr[i];
+            arr[i] = arr[largest];
+            arr[largest] = temp;
+
+            heapify(arr, n, largest);
+        }
+    }
+
+    // Build Max Heap using bottom-up approach
+    static void buildMaxHeap(int[] arr) {
+
+        int n = arr.length;
+
+        for (int i = n / 2 - 1; i >= 0; i--) {
+
+            heapify(arr, n, i);
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        int[] arr = new int[n + m];
+
+        // Read first Max Heap
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        // Read second Max Heap
+        for (int i = n; i < n + m; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        // Merge and construct Max Heap
+        buildMaxHeap(arr);
+
+        // Print merged Max Heap
+        for (int x : arr) {
+            System.out.print(x + " ");
+        }
+
+        sc.close();
+    }
+}

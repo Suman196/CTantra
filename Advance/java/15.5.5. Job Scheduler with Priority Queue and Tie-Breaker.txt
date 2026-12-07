@@ -1,0 +1,121 @@
+
+package q73903;
+
+import java.util.*;
+
+public class CTJ73903 {
+
+    static class Job {
+        int priority;
+        String name;
+        int order;
+
+        Job(int priority, String name, int order) {
+            this.priority = priority;
+            this.name = name;
+            this.order = order;
+        }
+    }
+
+    static class Operation {
+        String type;
+        int priority;
+        String name;
+
+        Operation(String type, int priority, String name) {
+            this.type = type;
+            this.priority = priority;
+            this.name = name;
+        }
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        ArrayList<Operation> operations = new ArrayList<>();
+
+        // Step 1: Take all inputs first
+        for (int i = 0; i < n; i++) {
+
+            String op = sc.next();
+
+            if (op.equals("ADD")) {
+
+                int p = sc.nextInt();
+                String name = sc.next();
+
+                operations.add(new Operation(op, p, name));
+            }
+
+            else {
+                operations.add(new Operation(op, 0, ""));
+            }
+        }
+
+        // Step 2: Create Priority Queue
+        PriorityQueue<Job> pq = new PriorityQueue<>(
+            (a, b) -> {
+
+                if (a.priority != b.priority) {
+                    return Integer.compare(b.priority, a.priority);
+                }
+
+                return Integer.compare(a.order, b.order);
+            }
+        );
+
+        int order = 0;
+
+        // Step 3: Process operations
+        for (Operation op : operations) {
+
+            if (op.type.equals("ADD")) {
+
+                pq.add(new Job(op.priority, op.name, order++));
+            }
+
+            else if (op.type.equals("EXECUTE")) {
+
+                if (pq.isEmpty()) {
+
+                    System.out.println("No jobs to execute");
+
+                } else {
+
+                    System.out.println("Executed: " + pq.peek().name);
+
+                    pq.poll();
+                }
+            }
+
+            else if (op.type.equals("DISPLAY")) {
+
+                if (pq.isEmpty()) {
+
+                    System.out.println("No pending jobs");
+
+                } else {
+
+                    // Copy priority queue to preserve original
+                    PriorityQueue<Job> temp = new PriorityQueue<>(pq);
+
+                    System.out.print("Pending Jobs:");
+
+                    while (!temp.isEmpty()) {
+
+                        System.out.print(" " + temp.peek().name);
+
+                        temp.poll();
+                    }
+
+                    System.out.println();
+                }
+            }
+        }
+
+        sc.close();
+    }
+}
